@@ -1,0 +1,41 @@
+{
+  "name": "@allenlinsh/postgraph",
+  "version": "0.1.0",
+  "description": "A static link index, article graph, and link previews for personal websites.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/build/index.js"
+    },
+    "./browser": {
+      "types": "./src/browser.d.ts",
+      "default": "./src/browser.js"
+    },
+    "./style.css": "./src/style.css",
+    "./astro": {
+      "types": "./src/integrations/astro.d.ts",
+      "default": "./src/integrations/astro.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allenlinsh/postgraph.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "parse5": "^8.0.0"
+  }
+}
