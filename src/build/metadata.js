@@ -8,7 +8,7 @@ const day = 86400000;
 
 // Called only for URLs in publisher-authored HTML. Never expose a URL-fetch endpoint.
 async function fetchPreview(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(3500),
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000),
     headers: { accept: 'text/html', 'user-agent': 'Postgraph/0.1 (link preview)' } });
   if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
     await response.body?.cancel();

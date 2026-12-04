@@ -8,7 +8,6 @@ export interface GraphNode {
   page?: boolean;
   article?: boolean;
   title?: string;
-  linkText?: string;
   description?: string;
   image?: string;
 }
@@ -20,6 +19,6 @@ export function keyFor(href: string, base: string, options: IndexOptions): strin
 export function buildIndex(pages: Iterable<{ url: string; html: string }>, options: IndexOptions): LinkIndex;
 export function readPage(html: string, url: string): {
   url: string; base: string; article: boolean;
-  links: Array<{ href: string; label: string; editorial: boolean }>;
+  links: Array<{ href: string; editorial: boolean }>;
   title?: string; description?: string; image?: string;
 };

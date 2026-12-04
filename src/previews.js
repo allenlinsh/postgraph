@@ -22,7 +22,7 @@ export function previews(document, index, lookup, signal) {
     close();
     if (!['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)) return;
     const node = index.nodes[lookup(link.href)];
-    const title = node?.title || link.getAttribute('aria-label') || link.textContent.trim() || link.href;
+    const title = node?.title || (node?.url ?? link.href).replace(/^https?:\/\//, '');
     const place = node?.page ? new URL(index.site).hostname : link.hostname || link.pathname;
     card.append(element('small', '', place), element('strong', '', title));
     if (node?.description) card.append(element('span', '', node.description));

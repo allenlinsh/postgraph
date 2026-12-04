@@ -2,7 +2,7 @@ import { neighborhood } from './graph.js';
 import { element } from './element.js';
 
 const ns = 'http://www.w3.org/2000/svg';
-function label(node) { return node.title || node.linkText || node.url.replace(/^https?:\/\//, ''); }
+import { graphLabel } from './label.js';
 
 export function renderMap(host, index, graph, lookup, signal) {
   const global = host.hasAttribute('data-postgraph-global');
@@ -70,7 +70,7 @@ export function renderMap(host, index, graph, lookup, signal) {
       if (!global && id === current) link.setAttribute('aria-current', 'page');
       const dot = element('span', 'pg-dot');
       dot.style.width = (6 + Math.min(9, 3 * Math.log2(1 + graph.mentions[id]))) + 'px';
-      link.append(dot, element('span', 'pg-label', label(node)));
+      link.append(dot, element('span', 'pg-label', graphLabel(node)));
       points.set(id, { el: link, x: 0, y: 0 });
       for (const event of ['pointerenter', 'focus']) link.addEventListener(event, () => highlight(id));
       for (const event of ['pointerleave', 'blur']) link.addEventListener(event, () => highlight(all ? null : center));
@@ -89,10 +89,10 @@ export function renderMap(host, index, graph, lookup, signal) {
       const query = input.value.trim().toLowerCase();
       results.replaceChildren();
       if (!query) { center = graph.ids[0]; draw(true); return; }
-      const matches = graph.ids.filter(id => label(index.nodes[id]).toLowerCase().includes(query)).slice(0, 9);
+      const matches = graph.ids.filter(id => graphLabel(index.nodes[id]).toLowerCase().includes(query)).slice(0, 9);
       if (!matches.length) results.textContent = 'No matching pages';
       for (const id of matches) {
-        const button = element('button', '', label(index.nodes[id]));
+        const button = element('button', '', graphLabel(index.nodes[id]));
         button.type = 'button';
         button.onclick = () => { center = id; draw(); points.get(id).el.focus(); };
         results.append(button);

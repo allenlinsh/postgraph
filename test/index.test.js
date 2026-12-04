@@ -71,3 +71,14 @@ test('external metadata is reused on fresh builds and survives refresh failures'
     assert.equal(loads, 2);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('node labels use the destination metadata regardless of the citing anchor text', async () => {
+  const { graphLabel } = await import('../src/label.js');
+  const index = buildIndex([post('/a/', 'A', '<a href="' + x + '">Local nickname</a>')], config);
+  const node = index.nodes.find(n => n.url === x);
+  assert.equal(graphLabel(node), 'x.com/user/status/1');
+  node.title = 'Author on X';
+  node.description = 'Opening line from the post\n\nSecond paragraph.';
+  assert.equal(graphLabel(node), 'Opening line from the post');
+  assert.equal(graphLabel({ ...node, url: 'https://example.net/post' }), 'Author on X');
+});

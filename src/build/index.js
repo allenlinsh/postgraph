@@ -41,15 +41,15 @@ export function readPage(html, url) {
       summary ||= paragraph.length <= 240 ? paragraph : paragraph.slice(0, 239).replace(/\s+\S*$/, '') + '…';
     }
     if (tagName === 'a' && attrs.href) {
-      links.push({ href: attrs.href, label: textOf(node).trim().replace(/\s+/g, ' '), editorial: inArticle && !shared });
+      links.push({ href: attrs.href, editorial: inArticle && !shared });
     }
     for (const child of node.childNodes ?? []) visit(child, inArticle, shared);
   }
   visit(parse(html));
   return {
     url, base, article, links,
-    title: meta.get('og:title') || heading || title,
-    description: meta.get('og:description') || meta.get('description') || summary,
+    title: meta.get('og:title') || meta.get('twitter:title') || heading || title,
+    description: meta.get('og:description') || meta.get('twitter:description') || meta.get('description') || summary,
     image: absolute(meta.get('og:image') || meta.get('twitter:image'), base)
   };
 }
@@ -76,10 +76,9 @@ export function buildIndex(pages, options) {
     Object.assign(nodes[id], { url: pageUrl.pathname + pageUrl.search, page: true,
       article: page.article || undefined, title: page.title, description: page.description, image: page.image });
     const targets = new Set();
-    for (const { href, label, editorial } of page.links) {
+    for (const { href, editorial } of page.links) {
       const to = intern(href, page.base);
       if (to === undefined) continue;
-      if (!nodes[to].page && label && !nodes[to].linkText) nodes[to].linkText = label;
       if (editorial && to !== id) targets.add(to);
     }
     for (const to of targets) edges.push([id, to]);

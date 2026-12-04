@@ -1,6 +1,6 @@
 {
   "name": "@allenlinsh/postgraph",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A static link index, article graph, and link previews for personal websites.",
   "type": "module",
   "exports": {
