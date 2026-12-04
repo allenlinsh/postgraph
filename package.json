@@ -14,8 +14,8 @@
     },
     "./style.css": "./src/style.css",
     "./astro": {
-      "types": "./src/integrations/astro.d.ts",
-      "default": "./src/integrations/astro.js"
+      "types": "./src/integrations/astro/index.d.ts",
+      "default": "./src/integrations/astro/index.js"
     }
   },
   "files": [

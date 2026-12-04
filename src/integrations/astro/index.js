@@ -1,8 +1,8 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, relative, resolve, sep } from 'node:path';
-import { buildIndex } from '../build/index.js';
-import { enrich } from '../build/metadata.js';
+import { buildIndex } from '../../build/index.js';
+import { enrich } from '../../build/metadata.js';
 
 async function* htmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
