@@ -12,11 +12,11 @@ The example lives in `examples/orbit/`. Run `npm run demo:build` to generate a s
 
 ## Astro
 
-Install `@allenlinsh/postgraph` from npm once published, or install the archive produced by `npm pack`. Add the integration alongside your existing integrations.
+Install `postgraph` from npm once published, or install the archive produced by `npm pack`. Add the integration alongside your existing integrations.
 
 ```js
 import { defineConfig } from 'astro/config';
-import postgraph from '@allenlinsh/postgraph/astro';
+import postgraph from 'postgraph/astro';
 
 export default defineConfig({
   site: 'https://example.org',
@@ -32,8 +32,8 @@ Use an `article` element or mark a content container with `data-postgraph-conten
 </section>
 
 <script>
-  import { mountPostgraph } from '@allenlinsh/postgraph/browser';
-  import '@allenlinsh/postgraph/style.css';
+  import { mountPostgraph } from 'postgraph/browser';
+  import 'postgraph/style.css';
   const response = await fetch(import.meta.env.BASE_URL.replace(/\/$/, '') + '/postgraph.json');
   if (response.ok) mountPostgraph(await response.json());
 </script>
@@ -44,7 +44,7 @@ The integration scans static HTML after each production build. In Astro dev it r
 ## Other static sites
 
 ```js
-import { buildIndex } from '@allenlinsh/postgraph';
+import { buildIndex } from 'postgraph';
 import { writeFile } from 'node:fs/promises';
 
 const index = buildIndex(pages, { site: 'https://example.org' });
