@@ -2,6 +2,14 @@
 
 Postgraph turns links in published HTML into a small, clickable map for the end of a post. If two posts cite the same URL, readers can reach one from the other through that source. Nodes open the original destination. The browser uses native links and SVG lines and has no package dependencies.
 
+## Try the orbit demo
+
+From a checkout, run `npm ci` and `npm run demo`, then open [Observing notes](http://127.0.0.1:4397/). The example indexes a collection of short astrophotography notes. Each line comes from a link in the text, and larger dots have more incoming citations.
+
+Drag to rotate the graph in three dimensions. The first toolbar button switches between orbit and pan. Shift-drag also pans. Scroll to zoom, hover for a preview, and select a node to read the note. On a touchscreen, drag with one finger to orbit or use two fingers to pan and pinch. With the graph focused, use the arrow keys to move, Shift and arrows to pan, plus and minus to zoom, and zero to reset.
+
+The example lives in `examples/orbit/`. Run `npm run demo:build` to generate a static site in `dist/orbit/`. Open a note to explore its neighborhood with the same controls.
+
 ## Astro
 
 Install `@allenlinsh/postgraph` from npm once published, or install the archive produced by `npm pack`. Add the integration alongside your existing integrations.
@@ -45,11 +53,22 @@ await writeFile('dist/postgraph.json', JSON.stringify(index));
 
 Each item in `pages` contains `url` and `html`. Import the same browser and CSS entry points in your frontend. `mountPostgraph(index)` returns a cleanup function.
 
+## Center a graph on a page
+
+An article graph starts at the current URL and pivots around that node. By default it shows up to eight additional pages within two links. Set `data-postgraph-center` to display another indexed URL's neighborhood anywhere on the site.
+
+```html
+<section data-postgraph data-postgraph-center="/notes/focus/"
+         data-postgraph-max-neighbors="4" hidden></section>
+```
+
+This displays up to five nodes including Focus. A limit of zero displays the center alone. The limit counts all other visible nodes across both hops. The graph includes a two-hop page only when its connecting neighbor is visible. To configure every graph in a document, pass `{ maxNeighbors: 4 }` as the third argument to `mountPostgraph(index, document, options)`. Per-section attributes take precedence.
+
 ## Index and display
 
 - Only authored content links contribute edges. Shared layout links get previews. Mark shared elements inside an article with `data-postgraph-shared`. Generated graph markup uses `data-postgraph-ignore`.
 - A distinct citing page counts once. Size scales logarithmically with incoming mentions. The current focus is ochre, immediate neighbors are amber, and more distant nodes are slate. The overview starts neutral.
-- Local views show up to nine nodes across two hops. A shared source can bring a second article into view. The global view supports finding other pages once the index exceeds nine nodes. The JSON stores edges as pairs of integer indexes.
+- A shared source can bring a second article into view. The global view offers page search when the index exceeds the configured node budget. The JSON stores edges as pairs of integer indexes.
 - Titles come from Open Graph, the page heading, or the HTML title. X status nodes use the opening line of the post description when available. The preview keeps the publisher’s title and description. A destination without metadata displays its URL. Preview metadata is inserted as plain text. Hover, keyboard focus, or touch and hold a link to preview it. Click or tap to follow it.
 - Internal paths coalesce trailing slashes. Ordinary heading fragments and tracking parameters are removed from identity. Meaningful query parameters and hash routes are retained. Declare known external aliases with `hostAliases: { 'www.example.net': 'example.net' }` and slash equivalence with `slashHosts: ['example.net']`. The reader's inline link stays intact.
 - Optional remote metadata reads HTTPS destinations from trusted, publisher-authored pages at build time. Successful records refresh after 14 days and persist through failed refreshes. Preserve `.postgraph/previews.json` between builds, or specify another `cacheFile`. Deployments can serve the resulting JSON as a static asset.

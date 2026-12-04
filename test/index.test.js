@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { buildIndex, keyFor } from '../src/build/index.js';
 import { enrich } from '../src/build/metadata.js';
 import { graphOf, neighborhood } from '../src/graph.js';
+import { centeredLayout, project } from '../src/geometry.js';
 
 const config = { site: 'https://example.org', hostAliases: { 'www.makefireplace.com': 'makefireplace.com' } };
 const x = 'https://x.com/user/status/1';
@@ -52,6 +53,38 @@ test('bounded two-hop graph always keeps a visible path to the related article',
   assert.equal(shown.length, 9);
   assert.ok(shown.includes(index.nodes.findIndex(n => n.url === '/b/')));
   for (const id of shown) assert.ok(shown.some(other => graph.adjacent[id].has(other)));
+});
+
+test('local node budgets exclude the center and preserve a path to every visible page', () => {
+  const pages = [
+    post('/a/', 'A', a('/b/') + a('/c/')),
+    post('/b/', 'B', a('/d/')),
+    post('/c/', 'C', a('/d/')),
+    post('/d/', 'D', a('/third-hop/'))
+  ];
+  const index = buildIndex(pages, config), graph = graphOf(index);
+  const center = index.nodes.findIndex(n => n.url === '/a/');
+  for (const budget of [0, 1, 2, 3, 8]) {
+    const shown = neighborhood(graph, center, budget + 1);
+    assert.equal(shown[0], center);
+    assert.equal(shown.length, Math.min(budget + 1, 4));
+    assert.equal(new Set(shown).size, shown.length);
+    for (const id of shown.slice(1)) {
+      assert.ok(graph.adjacent[center].has(id) || shown.some(via =>
+        graph.adjacent[center].has(via) && graph.adjacent[via].has(id)));
+    }
+  }
+});
+
+test('an article stays at the rotation origin even when the root has a nonzero index', () => {
+  const adjacent = [new Set([1, 2]), new Set([0]), new Set([0])];
+  const layout = centeredLayout(adjacent, 1);
+  assert.deepEqual(layout[1], [0, 0, 0]);
+  assert.equal(new Set(layout.map(p => p.join(','))).size, 3);
+  for (const portrait of [true, false]) {
+    const p = project(layout[1], { yaw: .85, pitch: -.4 }, portrait);
+    assert.equal(Math.hypot(p.x, p.y, p.z), 0);
+  }
 });
 
 test('external metadata is reused on fresh builds and survives refresh failures', async () => {
