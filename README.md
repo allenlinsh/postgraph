@@ -14,7 +14,7 @@ The example lives in `examples/orbit/`. Run `npm run demo:build` to generate a s
 
 ## Astro
 
-Install `postgraph` from npm once published, or install the archive produced by `npm pack`. Add the integration alongside your existing integrations.
+Add Postgraph to your Astro integrations.
 
 ```js
 import { defineConfig } from 'astro/config';
