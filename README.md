@@ -2,6 +2,8 @@
 
 Postgraph turns links in published HTML into a small, clickable map for the end of a post. If two posts cite the same URL, readers can reach one from the other through that source. Nodes open the original destination. The browser uses native links and SVG lines and has no package dependencies.
 
+<img src="examples/orbit/preview.gif" width="760" alt="A graph of astrophotography notes rotates. The Focus node shows a preview and opens a note with its own graph of related pages.">
+
 ## Try the orbit demo
 
 From a checkout, run `npm ci` and `npm run demo`, then open [Observing notes](http://127.0.0.1:4397/). The example indexes a collection of short astrophotography notes. Each line comes from a link in the text, and larger dots have more incoming citations.
