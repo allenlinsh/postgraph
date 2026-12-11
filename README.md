@@ -12,7 +12,7 @@ npm install postgraph
 
 From a checkout, run `npm ci` and `npm run demo`, then open [Observing notes](http://127.0.0.1:4397/). The example indexes a collection of short astrophotography notes. Each line comes from a link in the text, and larger dots have more incoming citations.
 
-Drag to rotate the graph in three dimensions. The first toolbar button switches between orbit and pan. Shift-drag also pans. Scroll to zoom, hover for a preview, and select a node to read the note. On a touchscreen, drag with one finger to orbit or use two fingers to pan and pinch. With the graph focused, use the arrow keys to move, Shift and arrows to pan, plus and minus to zoom, and zero to reset.
+Drag to rotate the graph in three dimensions. The first toolbar button switches between orbit and pan. Shift-drag also pans. Scroll to zoom, hover for a preview, and select a node to read the note. On a touchscreen, drag with one finger to orbit or use two fingers to pan and pinch. With the graph focused, use the arrow keys to move, Shift and arrows to pan, plus and minus to zoom, and zero to reset. When the center represents the current page, activating it also resets the view.
 
 The example lives in `examples/orbit/`. Run `npm run demo:build` to generate a static site in `dist/orbit/`. Open a note to explore its neighborhood with the same controls.
 
@@ -73,7 +73,7 @@ This displays up to five nodes including Focus. A limit of zero displays the cen
 ## Index and display
 
 - Only authored content links contribute edges. Shared layout links get previews. Mark shared elements inside an article with `data-postgraph-shared`. Generated graph markup uses `data-postgraph-ignore`.
-- A distinct citing page counts once. Size scales logarithmically with incoming mentions. The current focus is ochre, immediate neighbors are amber, and more distant nodes are slate. Set `data-postgraph-center="/"` on a global graph to anchor the overview to the homepage.
+- A distinct citing page counts once. Size scales logarithmically with incoming mentions. Nodes start neutral. Hovering or focusing a node highlights it and its immediate neighbors. Set `data-postgraph-center="/"` on a global graph to anchor the overview to the homepage.
 - A shared source can bring a second article into view. The global view includes all graph nodes. Open the magnifier at the bottom left to dim nodes whose title and URL do not match. Escape clears and closes search. Article graphs search their visible neighborhood. The JSON stores edges as pairs of integer indexes.
 - Titles come from Open Graph, the page heading, or the HTML title. X status nodes use the opening line of the post description when available. The preview keeps the publisher’s title and description. A destination without metadata displays its URL. Preview metadata is inserted as plain text. Hover, keyboard focus, or touch and hold a link to preview it. Click or tap to follow it.
 - Internal paths coalesce trailing slashes. Ordinary heading fragments and tracking parameters are removed from identity. Meaningful query parameters and hash routes are retained. Declare known external aliases with `hostAliases: { 'www.example.net': 'example.net' }` and slash equivalence with `slashHosts: ['example.net']`. The reader's inline link stays intact.

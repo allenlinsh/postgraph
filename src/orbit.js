@@ -22,17 +22,25 @@ export function renderOrbit(host, index, graph, ids, center, current) {
 
   const points = ids.map((original, id) => {
     const node = index.nodes[original];
-    const link = document.createElement('a'), dot = document.createElement('i'), label = document.createElement('span');
-    link.href = node.url;
+    const isReset = id === anchor && original === current;
+    const title = graphLabel(node);
+    const link = document.createElement(isReset ? 'button' : 'a');
+    const dot = document.createElement('i'), label = document.createElement('span');
+    if (isReset) {
+      link.type = 'button';
+      link.addEventListener('click', reset);
+    } else {
+      link.href = node.url;
+    }
     link.className = 'pg-orbit-node';
-    if (ids[id] === current) link.setAttribute('aria-current', 'page');
+    if (original === current) link.setAttribute('aria-current', 'page');
     if (id === anchor) link.dataset.pgCenter = '';
     link.draggable = false;
-    link.setAttribute('aria-label', graphLabel(node));
-    link.title = graphLabel(node);
+    link.title = isReset ? 'Recenter graph on ' + title : title;
+    link.setAttribute('aria-label', link.title);
     const diameter = 6 + 2.8 * Math.log2(graph.mentions[original] + 1);
     dot.style.setProperty('--diameter', diameter + 'px');
-    label.textContent = graphLabel(node);
+    label.textContent = title;
     link.append(dot, label);
     link.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
@@ -54,7 +62,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     });
     link.addEventListener('blur', () => { focused = null; highlight(); });
     layer.append(link);
-    return { id, link, label, searchText: (link.title + ' ' + node.url).toLowerCase(), w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
+    return { id, link, label, searchText: (title + ' ' + node.url).toLowerCase(), w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
   });
   const labelOrder = [...points].sort((a, b) => Number(b.id === anchor) - Number(a.id === anchor) || graph.mentions[ids[b.id]] - graph.mentions[ids[a.id]] || a.id - b.id);
   for (const [a, neighbors] of adjacent.entries()) {
@@ -137,7 +145,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     return a.x < b.x + b.w + 3 && a.x + a.w + 3 > b.x && a.y < b.y + b.h + 1 && a.y + a.h + 1 > b.y;
   }
   function highlight() {
-    const active = moving ? anchor : (hovered ?? focused ?? anchor);
+    const active = moving ? null : (hovered ?? focused);
     if (highlighted === active) return;
     highlighted = active;
     scene.classList.toggle('has-active', active !== null);

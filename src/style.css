@@ -14,6 +14,7 @@ body:has(.pg-scene.moving) .pg-preview { visibility:hidden; }
 .pg-scene.has-active line { stroke-opacity:.23; }
 .pg-scene.has-active line.hot { stroke:#986b39; stroke-width:1.45; stroke-opacity:.95; }
 .pg-orbit-node { position:absolute; top:0; left:0; width:26px; height:26px; margin:-13px; display:grid; place-items:center; text-decoration:none; color:inherit; cursor:pointer; }
+button.pg-orbit-node { padding:0; border:0; background:transparent; font:inherit; }
 .pg-orbit-node i { width:var(--diameter); height:var(--diameter); border-radius:50%; background:var(--tone,#60766c); box-shadow:0 0 0 2px var(--pg-paper, #fdfcf9); }
 .pg-orbit-node.near { --tone:#ac7a3d; }
 .pg-orbit-node.here { --tone:#8b5525; }
