@@ -7,6 +7,7 @@ export interface GraphNode {
   url: string;
   page?: boolean;
   article?: boolean;
+  siteName?: string;
   title?: string;
   description?: string;
   image?: string;
@@ -20,5 +21,6 @@ export function buildIndex(pages: Iterable<{ url: string; html: string }>, optio
 export function readPage(html: string, url: string): {
   url: string; base: string; article: boolean;
   links: Array<{ href: string; editorial: boolean }>;
+  siteName?: string;
   title?: string; description?: string; image?: string;
 };

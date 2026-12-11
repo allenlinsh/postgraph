@@ -26,7 +26,7 @@ async function fetchPreview(url) {
     }
   } finally { await reader.cancel(); }
   const head = readPage(html + decoder.decode(), response.url);
-  if (head.title) return { title: head.title, description: head.description, image: head.image };
+  if (head.title || head.siteName) return { title: head.title, siteName: head.siteName, description: head.description, image: head.image };
 }
 
 export async function enrich(index, cacheFile, { load = fetchPreview, now = Date.now() } = {}) {
