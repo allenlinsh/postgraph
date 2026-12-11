@@ -19,6 +19,15 @@ export function previews(document, index, lookup, signal) {
     card.hidden = true;
     card.replaceChildren();
   }
+  function position() {
+    if (!active) return;
+    const r = active.getBoundingClientRect(), margin = 8;
+    card.style.left = Math.max(margin, Math.min(r.left, document.documentElement.clientWidth - card.offsetWidth - margin)) + 'px';
+    const top = r.bottom + margin;
+    card.style.top = Math.max(margin, top + card.offsetHeight <= innerHeight ? top : r.top - card.offsetHeight - margin) + 'px';
+  }
+  const sizeObserver = new ResizeObserver(position);
+  sizeObserver.observe(card);
   function open(link) {
     close();
     if (!['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)) return;
@@ -38,10 +47,7 @@ export function previews(document, index, lookup, signal) {
     prior = link.getAttribute('aria-describedby');
     link.setAttribute('aria-describedby', [prior, card.id].filter(Boolean).join(' '));
     card.hidden = false;
-    const r = link.getBoundingClientRect(), margin = 8;
-    card.style.left = Math.max(margin, Math.min(r.left, document.documentElement.clientWidth - card.offsetWidth - margin)) + 'px';
-    const top = r.bottom + margin;
-    card.style.top = Math.max(margin, top + card.offsetHeight <= innerHeight ? top : r.top - card.offsetHeight - margin) + 'px';
+    position();
   }
   const anchor = target => target.closest?.('a[href]');
   document.addEventListener('pointerover', event => {
@@ -65,7 +71,7 @@ export function previews(document, index, lookup, signal) {
   document.addEventListener('focusout', close, { signal });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); }, { signal });
   window.addEventListener('resize', close, { signal });
-  document.addEventListener('scroll', close, { capture: true, signal });
+  document.addEventListener('scroll', event => { if (event.target !== card) close(); }, { capture: true, signal });
   // A press-and-hold previews a link on touch. An ordinary tap still navigates.
   let pressed, suppress, origin;
   document.addEventListener('pointerdown', event => {
@@ -85,5 +91,5 @@ export function previews(document, index, lookup, signal) {
   document.addEventListener('click', event => {
     if (suppress && anchor(event.target) === suppress) { event.preventDefault(); suppress = undefined; }
   }, { capture: true, signal });
-  signal.addEventListener('abort', () => { close(); card.remove(); }, { once: true });
+  signal.addEventListener('abort', () => { sizeObserver.disconnect(); close(); card.remove(); }, { once: true });
 }
