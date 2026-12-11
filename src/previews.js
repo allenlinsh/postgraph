@@ -25,7 +25,6 @@ export function previews(document, index, lookup, signal) {
     const title = node?.title || (node?.url ?? link.href).replace(/^https?:\/\//, '');
     const place = node?.page ? new URL(index.site).hostname : link.hostname || link.pathname;
     card.append(element('small', '', place), element('strong', '', title));
-    if (node?.description) card.append(element('span', '', node.description));
     if (node?.image) {
       const img = element('img');
       img.alt = '';
