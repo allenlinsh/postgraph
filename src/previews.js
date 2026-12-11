@@ -1,4 +1,5 @@
 import { element } from './element.js';
+import { graphLabel } from './label.js';
 
 export function previews(document, index, lookup, signal) {
   const card = element('div', 'pg-preview');
@@ -22,7 +23,7 @@ export function previews(document, index, lookup, signal) {
     close();
     if (!['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)) return;
     const node = index.nodes[lookup(link.href)];
-    const title = node?.title || (node?.url ?? link.href).replace(/^https?:\/\//, '');
+    const title = graphLabel(node ?? { url: link.href });
     const place = node?.page ? new URL(index.site).hostname : link.hostname || link.pathname;
     card.append(element('small', '', place), element('strong', '', title));
     if (node?.image) {
