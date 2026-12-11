@@ -6,6 +6,7 @@ export function createOrbitFrame(host) {
   wrapper.className = 'pg-orbit';
   wrapper.innerHTML = `
 <div class="pg-graph-frame">
+    <div class="pg-controls">
       <div class="pg-search" role="search" aria-label="Graph">
         <button type="button" class="pg-search-toggle" aria-label="Search graph" title="Search graph" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
@@ -31,6 +32,7 @@ export function createOrbitFrame(host) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
         </button>
       </div>
+    </div>
       <section class="pg-scene" tabindex="0" aria-label="Interactive link graph">
         <svg class="pg-edges" aria-hidden="true"></svg>
         <div class="pg-nodes"></div>

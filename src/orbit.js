@@ -78,13 +78,26 @@ export function renderOrbit(host, index, graph, ids, center, current) {
   const toggle = search.querySelector('button');
   const input = search.querySelector('input');
   const status = search.querySelector('[role="status"]');
+  let searchOrder = [];
+  function measureSearchLabels() {
+    for (const point of searchOrder) {
+      point.searchWidth = point.label.offsetWidth;
+      point.searchHeight = point.label.offsetHeight;
+    }
+  }
   function filterNodes() {
     const query = input.value.trim().toLowerCase();
     const matches = points.map(point => point.searchText.includes(query));
-    for (const { id, link } of points) link.classList.toggle('pg-dimmed', !matches[id]);
+    searchOrder = query ? labelOrder.filter(point => matches[point.id]) : [];
+    for (const { id, link } of points) {
+      link.classList.toggle('pg-dimmed', !matches[id]);
+      link.classList.toggle('pg-match', Boolean(query) && matches[id]);
+    }
+    measureSearchLabels();
     for (const { a, b, line } of edges) line.classList.toggle('pg-dimmed', !matches[a] && !matches[b]);
     const count = matches.filter(Boolean).length;
     status.textContent = query ? count + (count === 1 ? ' match' : ' matches') : '';
+    schedule();
   }
   function setSearchOpen(open) {
     search.classList.toggle('open', open);
@@ -123,9 +136,12 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     centerY = anchor === null ? (top + bottom) / 2 : 0;
     scale = Math.min(width * .84 / Math.max(.01, 2 * Math.max(right - centerX, centerX - left)),
       Math.max(1, height - 108) / Math.max(.01, 2 * Math.max(bottom - centerY, centerY - top)));
+    for (const p of searchOrder) p.link.classList.remove('pg-match');
     for (const p of points) {
       p.w = Math.ceil(p.label.offsetWidth); p.h = Math.ceil(p.label.offsetHeight);
     }
+    for (const p of searchOrder) p.link.classList.add('pg-match');
+    measureSearchLabels();
     // A long label on one side can shift the visible bounds well past the outermost dot.
     const home = world.map(p => screenPoint(p, initial));
     homeLabels = layoutLabels(home, true);
@@ -156,13 +172,17 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     }
   }
 
-  function layoutLabels(view, fresh = false) {
+  function layoutLabels(view, fresh = false, order = labelOrder) {
     const layout = Array(points.length).fill(null);
-    const occupied = view.map(p => ({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 }));
-    for (const point of labelOrder) {
-      const { id, w, h } = point;
+    const occupied = order.map(({ id }) => ({ x: view[id].x - 5, y: view[id].y - 5, w: 10, h: 10 }));
+    const searching = order !== labelOrder;
+    for (const point of order) {
+      const { id } = point;
+      const w = searching ? point.searchWidth : point.w;
+      const h = searching ? point.searchHeight : point.h;
       const { x, y } = view[id];
-      const candidates = [[11,-h/2],[-w-11,-h/2],[-w/2,10],[-w/2,-h-10]];
+      const aboveBelowX = searching ? Math.max(2 - x, Math.min(-w / 2, width - 2 - w - x)) : -w / 2;
+      const candidates = [[11,-h/2],[-w-11,-h/2],[aboveBelowX,10],[aboveBelowX,-h-10]];
       const preferred = fresh ? 0 : point.side;
       const sides = [preferred, ...[0, 1, 2, 3].filter(side => side !== preferred)];
       for (const side of sides) {
@@ -201,14 +221,17 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     for (const { id, link } of points) {
       const { x, y, z } = view[id];
       link.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      link.style.zIndex = String(Math.round(100 + 70 * z / depthRange));
+      const depth = Math.round(100 + 70 * z / depthRange);
+      link.style.zIndex = String(link.classList.contains('pg-match') ? depth + 200 : depth);
     }
-    if (!moving) {
+    if (!moving || searchOrder.length) {
       const atHome = camera.x === 0 && camera.y === 0 && camera.zoom === 1 &&
         camera.yaw === initial.yaw && camera.pitch === initial.pitch;
       const layout = atHome ? homeLabels : layoutLabels(view);
+      // Matches get their own collision pass above the muted layer, without moving the graph.
+      const matching = searchOrder.length ? layoutLabels(view, true, searchOrder) : null;
       for (const point of points) {
-        const placement = layout[point.id];
+        const placement = point.link.classList.contains('pg-match') ? matching[point.id] : layout[point.id];
         if (placement) {
           point.label.style.left = (13 + placement.dx) + 'px';
           point.label.style.top = (13 + placement.dy) + 'px';
