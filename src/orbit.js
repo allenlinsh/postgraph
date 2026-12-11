@@ -99,7 +99,9 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     status.textContent = query ? count + (count === 1 ? ' match' : ' matches') : '';
     schedule();
   }
-  function setSearchOpen(open) {
+  const graphFrame = wrapper.querySelector('.pg-graph-frame');
+  let pointerOpened = false;
+  function setSearchOpen(open, returnFocus = true) {
     search.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.title = open ? 'Close search' : 'Search graph';
@@ -109,10 +111,21 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     else {
       input.value = '';
       filterNodes();
-      toggle.focus();
+      if (returnFocus) toggle.focus();
     }
   }
-  toggle.addEventListener('click', () => setSearchOpen(input.disabled));
+  toggle.addEventListener('click', event => {
+    pointerOpened = input.disabled && event.detail > 0;
+    setSearchOpen(input.disabled);
+  });
+  graphFrame.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && pointerOpened && !input.disabled) setSearchOpen(false, false);
+  });
+  graphFrame.addEventListener('focusout', event => {
+    if (!input.disabled && !graphFrame.contains(event.relatedTarget) && !graphFrame.matches(':hover')) {
+      setSearchOpen(false, false);
+    }
+  });
   input.addEventListener('input', filterNodes);
   search.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !input.disabled) {

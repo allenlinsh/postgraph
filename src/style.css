@@ -33,15 +33,6 @@ button.pg-orbit-node { padding:0; border:0; background:transparent; font:inherit
 .pg-zoom { position:relative; border-inline:1px solid var(--pg-rule, #d5d9ce); }
 .pg-zoom output { position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); padding:3px 5px; border-radius:3px; background:var(--pg-paper, #fdfcf9); color:#56625b; font-size:10px; line-height:1.2; font-variant-numeric:tabular-nums; opacity:0; pointer-events:none; }
 .pg-zoom:focus-within output,.pg-graph-frame:has(.pg-scene.zooming) output { opacity:1; }
-@media (hover:hover) and (pointer:fine) {
-  .pg-zoom:hover output { opacity:1; }
-  .pg-tools { opacity:0; pointer-events:none; }
-  .pg-graph-frame:is(:hover,:focus-within) .pg-tools { opacity:1; pointer-events:auto; }
-}
-@media (any-pointer:coarse) {
-  .pg-tools { opacity:1; pointer-events:auto; }
-  .pg-controls { --pg-control-size:44px; --pg-control-width:clamp(30px,10cqi,44px); }
-}
 .pg-help { color:#5a665f; margin:.55rem 0 0; }
 .pg-touch-help { display:none; }
 
@@ -63,5 +54,14 @@ button.pg-orbit-node { padding:0; border:0; background:transparent; font:inherit
 .pg-orbit-node.pg-dimmed { opacity:.18; }
 .pg-edges line.pg-dimmed { opacity:.15; }
 .pg-graph-frame { container-type:inline-size; }
+@media (hover:hover) and (pointer:fine) {
+  .pg-zoom:hover output { opacity:1; }
+  .pg-controls > * { opacity:0; pointer-events:none; }
+  .pg-graph-frame:is(:hover,:has(:focus-visible)) .pg-controls > * { opacity:1; pointer-events:auto; }
+}
+@media (any-pointer:coarse) {
+  .pg-controls > * { opacity:1; pointer-events:auto; }
+  .pg-controls { --pg-control-size:44px; --pg-control-width:clamp(30px,10cqi,44px); }
+}
 @media (prefers-reduced-motion:reduce) { .pg-search { transition:none; } }
 @media print { [data-postgraph], .pg-preview { display: none; } }
