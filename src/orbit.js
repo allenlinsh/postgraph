@@ -54,7 +54,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     });
     link.addEventListener('blur', () => { focused = null; highlight(); });
     layer.append(link);
-    return { id, link, label, w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
+    return { id, link, label, searchText: (link.title + ' ' + node.url).toLowerCase(), w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
   });
   const labelOrder = [...points].sort((a, b) => Number(b.id === anchor) - Number(a.id === anchor) || graph.mentions[ids[b.id]] - graph.mentions[ids[a.id]] || a.id - b.id);
   for (const [a, neighbors] of adjacent.entries()) {
@@ -65,6 +65,40 @@ export function renderOrbit(host, index, graph, ids, center, current) {
       edges.push({ a, b, line });
     }
   }
+
+  const search = wrapper.querySelector('.pg-search');
+  const toggle = search.querySelector('button');
+  const input = search.querySelector('input');
+  const status = search.querySelector('[role="status"]');
+  function filterNodes() {
+    const query = input.value.trim().toLowerCase();
+    const matches = points.map(point => point.searchText.includes(query));
+    for (const { id, link } of points) link.classList.toggle('pg-dimmed', !matches[id]);
+    for (const { a, b, line } of edges) line.classList.toggle('pg-dimmed', !matches[a] && !matches[b]);
+    const count = matches.filter(Boolean).length;
+    status.textContent = query ? count + (count === 1 ? ' match' : ' matches') : '';
+  }
+  function setSearchOpen(open) {
+    search.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.title = open ? 'Close search' : 'Search graph';
+    toggle.setAttribute('aria-label', toggle.title);
+    input.disabled = !open;
+    if (open) input.focus();
+    else {
+      input.value = '';
+      filterNodes();
+      toggle.focus();
+    }
+  }
+  toggle.addEventListener('click', () => setSearchOpen(input.disabled));
+  input.addEventListener('input', filterNodes);
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !input.disabled) {
+      event.preventDefault();
+      setSearchOpen(false);
+    }
+  });
 
   function screenPoint(p, pose = camera) {
     const v = project(p, pose, portrait);

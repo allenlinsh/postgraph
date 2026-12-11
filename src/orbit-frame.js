@@ -6,6 +6,13 @@ export function createOrbitFrame(host) {
   wrapper.className = 'pg-orbit';
   wrapper.innerHTML = `
 <div class="pg-graph-frame">
+      <div class="pg-search" role="search" aria-label="Graph">
+        <button type="button" class="pg-search-toggle" aria-label="Search graph" title="Search graph" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+        </button>
+        <input type="search" aria-label="Search graph nodes" placeholder="Search graph" disabled>
+        <span class="pg-search-status" role="status"></span>
+      </div>
       <div class="pg-tools" role="group" aria-label="Graph controls">
         <button type="button" class="pg-mode" data-mode="orbit" aria-label="Switch to pan" title="Orbit active · Switch to pan">
           <svg class="pg-orbit-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><ellipse cx="12" cy="12" rx="11" ry="3.8" transform="rotate(-35 12 12)"/></svg>
@@ -29,10 +36,12 @@ export function createOrbitFrame(host) {
         <div class="pg-nodes"></div>
       </section>
     </div>
-    <p class="pg-help">Drag to <span class="pg-drag-action">orbit</span>. <span class="pg-pointer-help"><span class="pg-pan-hint">Shift-drag to pan. </span>Scroll to zoom.</span><span class="pg-touch-help">Use two fingers to pan and zoom.</span> Select a title to read.</p>
+    <p class="pg-help" hidden>Drag to <span class="pg-drag-action">orbit</span>. <span class="pg-pointer-help"><span class="pg-pan-hint">Shift-drag to pan. </span>Scroll to zoom.</span><span class="pg-touch-help">Use two fingers to pan and zoom.</span> Select a title to read.</p>
     <p class="pg-keys" hidden>Arrow keys follow the selected drag mode. Shift and arrow keys pan. Plus and minus zoom. Zero resets the view.</p>
 `;
   const id = 'pg-orbit-' + ++nextGraph;
+  wrapper.querySelector('.pg-search input').id = id + '-search';
+  wrapper.querySelector('.pg-search-toggle').setAttribute('aria-controls', id + '-search');
   wrapper.querySelector('.pg-help').id = id + '-help';
   wrapper.querySelector('.pg-keys').id = id + '-keys';
   wrapper.querySelector('.pg-scene').setAttribute('aria-describedby', id + '-help ' + id + '-keys');
