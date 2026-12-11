@@ -132,3 +132,15 @@ test('external homepages use site names while previews and deep links keep page 
   assert.equal(graphLabel({ ...page, page: true }), title);
   assert.equal(readPage('<meta property="og:site_name" content="Brand">' + html, url).siteName, 'Brand');
 });
+
+test('company and repository nodes shorten without stripping post titles', async () => {
+  const { graphLabel } = await import('../src/label.js');
+  for (const [url, title, expected] of [
+    ['https://makefireplace.com/', 'Fireplace — Find your niche', 'Fireplace'],
+    ['https://textfully.dev/', 'Textfully — The Open Source Twilio Alternative', 'Textfully'],
+    ['https://github.com/allenlinsh/postgraph', 'GitHub - allenlinsh/postgraph: A static link graph', 'allenlinsh/postgraph'],
+    ['https://github.com/allenlinsh/postgraph/pull/1', 'Add graph search · PR #1', 'Add graph search · PR #1'],
+    ['https://github.com/features/actions', 'Automate workflows · GitHub', 'Automate workflows · GitHub'],
+    ['https://makefireplace.com/blog/news', 'Fireplace — News from Boston', 'Fireplace — News from Boston'],
+  ]) assert.equal(graphLabel({ url, title }), expected);
+});
