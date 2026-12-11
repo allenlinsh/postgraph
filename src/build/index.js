@@ -16,16 +16,33 @@ function absolute(value, base) {
   } catch { /* Malformed links have no destination. */ }
 }
 
+function websiteName(data) {
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const name = websiteName(item);
+      if (name) return name;
+    }
+  } else if (data && typeof data === 'object') {
+    const types = [data['@type']].flat();
+    if (types.includes('WebSite') && typeof data.name === 'string' && data.name.trim()) return data.name.trim();
+    return websiteName(data['@graph']);
+  }
+}
+
 // Scan the generated HTML so links emitted by Markdown, MDX and components agree.
 export function readPage(html, url) {
   const meta = new Map();
   const links = [];
-  let title, heading, summary, article = false, base = url;
+  let title, heading, summary, structuredName, article = false, base = url;
   function visit(node, inArticle = false, shared = false) {
     const { tagName } = node;
-    if (skip.has(tagName)) return;
     const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
     if ('data-postgraph-ignore' in attrs) return;
+    if (!structuredName && tagName === 'script' && attrs.type?.toLowerCase() === 'application/ld+json') {
+      try { structuredName = websiteName(JSON.parse(node.childNodes.map(textOf).join(''))); }
+      catch { /* Optional structured metadata can be incomplete or malformed. */ }
+    }
+    if (skip.has(tagName)) return;
     if (tagName === 'base') base = absolute(attrs.href, url) ?? base;
     if (tagName === 'meta') {
       const name = (attrs.property ?? attrs.name)?.toLowerCase();
@@ -48,6 +65,7 @@ export function readPage(html, url) {
   visit(parse(html));
   return {
     url, base, article, links,
+    siteName: meta.get('og:site_name') || structuredName || meta.get('application-name'),
     title: meta.get('og:title') || meta.get('twitter:title') || heading || title,
     description: meta.get('og:description') || meta.get('twitter:description') || meta.get('description') || summary,
     image: absolute(meta.get('og:image') || meta.get('twitter:image'), base)

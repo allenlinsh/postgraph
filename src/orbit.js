@@ -62,7 +62,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     });
     link.addEventListener('blur', () => { focused = null; highlight(); });
     layer.append(link);
-    return { id, link, label, searchText: (title + ' ' + node.url).toLowerCase(), w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
+    return { id, link, label, searchText: [title, node.title, node.url].join(' ').toLowerCase(), w: 0, h: 0, side: 0, radius: diameter / 2 + 2 };
   });
   const labelOrder = [...points].sort((a, b) => Number(b.id === anchor) - Number(a.id === anchor) || graph.mentions[ids[b.id]] - graph.mentions[ids[a.id]] || a.id - b.id);
   for (const [a, neighbors] of adjacent.entries()) {

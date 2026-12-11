@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildIndex, keyFor } from '../src/build/index.js';
+import { buildIndex, keyFor, readPage } from '../src/build/index.js';
 import { enrich } from '../src/build/metadata.js';
 import { graphOf, neighborhood } from '../src/graph.js';
 import { centeredLayout, project } from '../src/geometry.js';
@@ -114,4 +114,21 @@ test('node labels use the destination metadata regardless of the citing anchor t
   node.description = 'Opening line from the post\n\nSecond paragraph.';
   assert.equal(graphLabel(node), 'Opening line from the post');
   assert.equal(graphLabel({ ...node, url: 'https://example.net/post' }), 'Author on X');
+});
+
+test('external homepages use site names while previews and deep links keep page titles', async () => {
+  const { graphLabel } = await import('../src/label.js');
+  const url = 'https://www.cargurus.com/';
+  const title = 'Buy & Sell Cars | Millions Listed | CarGurus';
+  const html = '<title>' + title + '</title><script type="application/ld+json">{bad}</script>' +
+    '<script type="application/ld+json">{"@graph":[{"@type":"Corporation","name":"Company, Inc."},{"@type":"WebSite","name":"CarGurus"}]}</script>';
+  const page = readPage(html, url);
+  assert.equal(page.siteName, 'CarGurus');
+  assert.equal(page.title, title);
+  assert.equal(graphLabel(page), 'CarGurus');
+  assert.equal(graphLabel({ url, title }), 'CarGurus');
+  assert.equal(graphLabel({ ...page, url: url + 'news' }), title);
+  assert.equal(graphLabel({ ...page, url: url + '?article=7' }), title);
+  assert.equal(graphLabel({ ...page, page: true }), title);
+  assert.equal(readPage('<meta property="og:site_name" content="Brand">' + html, url).siteName, 'Brand');
 });
