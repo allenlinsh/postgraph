@@ -2,6 +2,7 @@
 const xStatus = /^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/(?:[\w]+\/status(?:es)?|i\/web\/status)\/\d+(?:[/?#]|$)/i;
 
 export function graphLabel(node) {
+  if (node.preview?.title?.trim()) return node.preview.title.trim();
   if (xStatus.test(node.url) && node.description?.trim()) {
     return node.description.trim().split(/[\r\n]/, 1)[0].trim();
   }

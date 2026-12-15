@@ -34,13 +34,23 @@ export function previews(document, index, lookup, signal) {
     const node = index.nodes[lookup(link.href)];
     const title = graphLabel(node ?? { url: link.href });
     const place = node?.page ? new URL(index.site).hostname : link.hostname || link.pathname;
-    card.append(element('small', '', place), element('strong', '', title));
-    if (node?.image) {
+    const { description, image = node?.image, video } = node?.preview ?? {};
+    if (title.replace(/\/$/, '') !== place) card.append(element('small', '', place));
+    card.append(element('strong', '', title));
+    if (description) card.append(element('p', '', description));
+    if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const clip = element('video');
+      clip.muted = clip.loop = clip.playsInline = clip.autoplay = true;
+      if (image) clip.poster = image;
+      clip.onerror = () => clip.remove();
+      clip.src = video;
+      card.append(clip);
+    } else if (image) {
       const img = element('img');
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
       img.onerror = () => img.remove();
-      img.src = node.image;
+      img.src = image;
       card.append(img);
     }
     active = link;

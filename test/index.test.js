@@ -6,7 +6,16 @@ import { join } from 'node:path';
 import { buildIndex, keyFor, readPage } from '../src/build/index.js';
 import { enrich } from '../src/build/metadata.js';
 import { graphOf, neighborhood } from '../src/graph.js';
-import { centeredLayout, project } from '../src/geometry.js';
+import { centeredLayout, project, edgeGaps } from '../src/geometry.js';
+
+test('edge gaps follow projected points and skip hidden labels', () => {
+  const point = { id: 0, radius: 5, placement: { dx: 11, dy: -8, box: { w: 50, h: 16 } } };
+  const draw = x => edgeGaps([point], [{ x, y: 30 }]);
+  assert.match(draw(20), /^M15 30a.*M31 22h50v16h-50Z$/);
+  assert.match(draw(80), /^M75 30a.*M91 22h50v16h-50Z$/);
+  point.placement = null;
+  assert.equal(draw(80).split('M').length, 2);
+});
 
 const config = { site: 'https://example.org', hostAliases: { 'www.makefireplace.com': 'makefireplace.com' } };
 const x = 'https://x.com/user/status/1';
@@ -103,6 +112,21 @@ test('external metadata is reused on fresh builds and survives refresh failures'
     }
     assert.equal(loads, 2);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('preview overrides follow canonical URLs and take priority over remote metadata', async () => {
+  const { graphLabel } = await import('../src/label.js');
+  const preview = { title: 'Example', description: 'A journal', image: '/cover.jpg', video: '/clip.mp4' };
+  const index = buildIndex([post('/a/', 'A', a(x) + a('https://www.makefireplace.com/'))], {
+    ...config, previews: { [x + '?utm_source=test']: preview, 'https://makefireplace.com': { title: 'Fireplace' },
+      '/unused': { title: 'Unused' } }
+  });
+  assert.ok(!index.nodes.some(node => node.url === '/unused'));
+  assert.equal(index.nodes[0].preview, undefined);
+  assert.deepEqual(index.nodes[1].preview, preview);
+  assert.equal(graphLabel({ ...index.nodes[1], description: 'Fetched post' }), 'Example');
+  assert.equal(graphLabel({ ...index.nodes[2], siteName: 'Fetched site' }), 'Fireplace');
+  assert.ok(!('previews' in index));
 });
 
 test('node labels use the destination metadata regardless of the citing anchor text', async () => {

@@ -72,8 +72,10 @@ export function readPage(html, url) {
   };
 }
 
-export function buildIndex(pages, options) {
+export function buildIndex(pages, { previews = {}, ...options }) {
   const config = { ...options, site: new URL(options.site).origin };
+  const overrides = new Map(Object.entries(previews).map(([url, preview]) =>
+    [keyFor(url, config.site, config), preview]));
   const nodes = [], ids = new Map(), edges = [];
   function intern(href, base) {
     const key = keyFor(href, base, config);
@@ -82,7 +84,9 @@ export function buildIndex(pages, options) {
       ids.set(key, nodes.length);
       // A reference to a heading should open the page from its graph node.
       const dest = new URL(key);
-      nodes.push({ url: dest.origin === config.site ? dest.pathname + dest.search + dest.hash : key });
+      const node = { url: dest.origin === config.site ? dest.pathname + dest.search + dest.hash : key };
+      if (overrides.has(key)) node.preview = overrides.get(key);
+      nodes.push(node);
     }
     return ids.get(key);
   }

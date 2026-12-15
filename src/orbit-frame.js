@@ -2,6 +2,7 @@
 let nextGraph = 0;
 
 export function createOrbitFrame(host) {
+  const id = 'pg-orbit-' + ++nextGraph;
   const wrapper = document.createElement('div');
   wrapper.className = 'pg-orbit';
   wrapper.innerHTML = `
@@ -34,14 +35,21 @@ export function createOrbitFrame(host) {
       </div>
     </div>
       <section class="pg-scene" tabindex="0" aria-label="Interactive link graph">
-        <svg class="pg-edges" aria-hidden="true"></svg>
+        <svg class="pg-edges" aria-hidden="true">
+          <defs>
+            <mask id="${id}-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <rect width="100%" height="100%" fill="white"/>
+              <path fill="black"/>
+            </mask>
+          </defs>
+          <g mask="url(#${id}-gaps)"></g>
+        </svg>
         <div class="pg-nodes"></div>
       </section>
     </div>
     <p class="pg-help" hidden>Drag to <span class="pg-drag-action">orbit</span>. <span class="pg-pointer-help"><span class="pg-pan-hint">Shift-drag to pan. </span>Scroll to zoom.</span><span class="pg-touch-help">Use two fingers to pan and zoom.</span> Select a title to read.</p>
     <p class="pg-keys" hidden>Arrow keys follow the selected drag mode. Shift and arrow keys pan. Plus and minus zoom. Zero resets the view.</p>
 `;
-  const id = 'pg-orbit-' + ++nextGraph;
   wrapper.querySelector('.pg-search input').id = id + '-search';
   wrapper.querySelector('.pg-search-toggle').setAttribute('aria-controls', id + '-search');
   wrapper.querySelector('.pg-help').id = id + '-help';

@@ -47,6 +47,18 @@ Use an `article` element or mark a content container with `data-postgraph-conten
 
 The integration scans static HTML after each production build. In Astro dev it reads the rendered static routes on demand. Supply concrete `devPaths` for dynamic routes you want to index in dev. Published dynamic paths are discovered from the generated HTML.
 
+### Custom previews
+
+Pass `previews` to `postgraph()` or `buildIndex()`. Keys use the same URL rules as the graph.
+
+```js
+previews: {
+  "https://example.com/": { title: "Example", description: "An observing journal.", image: "/cover.jpg" }
+}
+```
+
+The title sets both the node label and the preview heading. Only explicit descriptions appear. Use `image` for a picture or GIF, `null` to omit the fetched image, or `video` for a muted loop with the image as its poster. Reduced motion shows the poster alone.
+
 ## Other static sites
 
 ```js

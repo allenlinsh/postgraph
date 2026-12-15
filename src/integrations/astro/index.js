@@ -13,12 +13,12 @@ async function* htmlFiles(dir) {
   }
 }
 
-export default function postgraph({ hostAliases, slashHosts, metadata = false,
+export default function postgraph({ hostAliases, slashHosts, previews, metadata = false,
   cacheFile = '.postgraph/previews.json', devPaths = [] } = {}) {
   let config, paths = [], snapshot;
   function invalidate() { snapshot = undefined; }
   async function index(pages) {
-    const result = buildIndex(pages, { site: config.site, hostAliases, slashHosts });
+    const result = buildIndex(pages, { site: config.site, hostAliases, slashHosts, previews });
     if (metadata) await enrich(result, resolve(fileURLToPath(config.root), cacheFile));
     return JSON.stringify(result);
   }

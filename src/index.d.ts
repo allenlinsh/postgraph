@@ -2,9 +2,17 @@ export interface IndexOptions {
   site: string;
   hostAliases?: Record<string, string>;
   slashHosts?: string[];
+  previews?: Record<string, LinkPreview>;
+}
+export interface LinkPreview {
+  title?: string;
+  description?: string;
+  image?: string | null;
+  video?: string;
 }
 export interface GraphNode {
   url: string;
+  preview?: LinkPreview;
   page?: boolean;
   article?: boolean;
   siteName?: string;
@@ -12,7 +20,7 @@ export interface GraphNode {
   description?: string;
   image?: string;
 }
-export interface LinkIndex extends IndexOptions {
+export interface LinkIndex extends Omit<IndexOptions, 'previews'> {
   nodes: GraphNode[];
   edges: Array<[number, number]>;
 }

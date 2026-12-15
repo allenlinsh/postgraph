@@ -1,5 +1,5 @@
 import { graphLabel } from './label.js';
-import { embedGraph, centeredLayout, project } from './geometry.js';
+import { embedGraph, centeredLayout, project, edgeGaps } from './geometry.js';
 import { createOrbitFrame } from './orbit-frame.js';
 
 export function renderOrbit(host, index, graph, ids, center, current) {
@@ -10,7 +10,8 @@ export function renderOrbit(host, index, graph, ids, center, current) {
   const world = anchor === null ? embedGraph(adjacent) : centeredLayout(adjacent, anchor);
   const wrapper = createOrbitFrame(host);
   const scene = wrapper.querySelector('.pg-scene'), layer = wrapper.querySelector('.pg-nodes');
-  const svg = wrapper.querySelector('.pg-edges');
+  const lines = wrapper.querySelector('.pg-edges g');
+  const gaps = wrapper.querySelector('.pg-edges mask path');
   const edges = [];
   const initial = { yaw: anchor === null ? -.18 : 0, pitch: anchor === null ? .16 : 0, x: 0, y: 0, zoom: 1 };
   let camera = { ...initial }, mode = 'orbit', hovered = null, focused = null, frame = 0;
@@ -36,8 +37,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     if (original === current) link.setAttribute('aria-current', 'page');
     if (id === anchor) link.dataset.pgCenter = '';
     link.draggable = false;
-    link.title = isReset ? 'Recenter graph on ' + title : title;
-    link.setAttribute('aria-label', link.title);
+    link.setAttribute('aria-label', isReset ? 'Recenter graph on ' + title : title);
     const diameter = 6 + 2.8 * Math.log2(graph.mentions[original] + 1);
     dot.style.setProperty('--diameter', diameter + 'px');
     label.textContent = title;
@@ -69,7 +69,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
     for (const b of neighbors) {
       if (a >= b) continue;
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      svg.append(line);
+      lines.append(line);
       edges.push({ a, b, line });
     }
   }
@@ -243,8 +243,12 @@ export function renderOrbit(host, index, graph, ids, center, current) {
       const layout = atHome ? homeLabels : layoutLabels(view);
       // Matches get their own collision pass above the muted layer, without moving the graph.
       const matching = searchOrder.length ? layoutLabels(view, true, searchOrder) : null;
+      const reserved = matching?.filter(Boolean);
       for (const point of points) {
-        const placement = point.link.classList.contains('pg-match') ? matching[point.id] : layout[point.id];
+        const match = point.link.classList.contains('pg-match');
+        let placement = match ? matching[point.id] : layout[point.id];
+        if (!match && placement && reserved?.some(other => overlaps(placement.box, other.box))) placement = null;
+        point.placement = placement;
         if (placement) {
           point.label.style.left = (13 + placement.dx) + 'px';
           point.label.style.top = (13 + placement.dy) + 'px';
@@ -253,6 +257,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
         point.label.style.visibility = placement ? 'visible' : 'hidden';
       }
     }
+    gaps.setAttribute('d', edgeGaps(points, view));
     const level = wrapper.querySelector('.pg-level'), percent = Math.round(100 * camera.zoom) + '%';
     if (level.value !== percent) level.value = percent;
   }
@@ -384,6 +389,7 @@ export function renderOrbit(host, index, graph, ids, center, current) {
   const observer = new ResizeObserver(fit);
   observer.observe(scene);
   fit();
+  document.fonts?.ready.then(() => { if (wrapper.isConnected) fit(); });
   return () => {
     observer.disconnect();
     clearTimeout(settleTimer);
