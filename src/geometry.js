@@ -71,3 +71,17 @@ export function centeredLayout(adjacent, center) {
   ring(outer, 1, -.42 + Math.PI / Math.max(3, outer.length));
   return points;
 }
+
+// Cut only the edges, leaving the host background visible behind labels and dots.
+export function edgeGaps(points, view) {
+  let path = '';
+  for (const { id, radius: r, placement } of points) {
+    const { x, y } = view[id];
+    path += `M${x-r} ${y}a${r} ${r} 0 1 1 ${2*r} 0a${r} ${r} 0 1 1 ${-2*r} 0Z`;
+    if (placement) {
+      const { dx, dy, box: { w, h } } = placement;
+      path += `M${x+dx} ${y+dy}h${w}v${h}h${-w}Z`;
+    }
+  }
+  return path;
+}
